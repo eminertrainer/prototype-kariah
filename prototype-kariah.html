@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prototype Sistem Maklumat Ahli Kariah</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#101a30; --muted:#a8b3cf; --text:#eef2ff; --line:#24314f;
+      --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --accent:#60a5fa;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 500px at 10% 0%, #132047, transparent),
+                  radial-gradient(900px 500px at 90% 10%, #1a2b58, transparent),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{
+      padding:18px 20px; border-bottom:1px solid rgba(255,255,255,.06);
+      position:sticky; top:0; backdrop-filter: blur(10px);
+      background: rgba(11,18,32,.6);
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+    }
+    header .title{
+      display:flex; gap:10px; align-items:center;
+    }
+    .badge{
+      width:38px; height:38px; border-radius:12px; background: rgba(96,165,250,.18);
+      border: 1px solid rgba(96,165,250,.35);
+      display:grid; place-items:center; font-weight:700; color:var(--accent);
+    }
+    header h1{ font-size:16px; margin:0; }
+    header p{ margin:0; color:var(--muted); font-size:12px; }
+    .actions{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
+    button{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:9px 12px; border-radius:12px;
+      cursor:pointer; font-weight:600;
+    }
+    button.primary{
+      background: rgba(96,165,250,.18);
+      border-color: rgba(96,165,250,.45);
+    }
+    button.danger{
+      background: rgba(239,68,68,.16);
+      border-color: rgba(239,68,68,.45);
+    }
+    button:active{ transform: translateY(1px); }
+    main{ padding:18px 16px 40px; max-width:1200px; margin:0 auto; }
+    .tabs{ display:flex; gap:10px; margin:10px 4px 14px; flex-wrap:wrap; }
+    .tab{
+      padding:10px 12px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      cursor:pointer; user-select:none;
+      font-weight:700; font-size:13px;
+    }
+    .tab.active{
+      background: rgba(96,165,250,.20);
+      border-color: rgba(96,165,250,.55);
+      color: var(--text);
+    }
+
+    .grid{ display:grid; gap:14px; }
+    @media (min-width: 980px){
+      .grid.two{ grid-template-columns: 1.2fr .8fr; }
+      .grid.three{ grid-template-columns: repeat(3, 1fr); }
+    }
+    .card{
+      background: rgba(16,26,48,.72);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .card h2{
+      margin:0 0 10px; font-size:14px; letter-spacing:.2px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .hint{ color:var(--muted); font-size:12px; margin-top:-6px; }
+    label{ display:block; font-size:12px; color: var(--muted); margin:10px 0 6px; }
+    input, select, textarea{
+      width:100%; padding:10px 10px; border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(3,8,18,.45);
+      color:var(--text);
+      outline:none;
+    }
+    textarea{ min-height:86px; resize:vertical; }
+    .row{ display:grid; gap:12px; }
+    @media (min-width: 720px){ .row.two{ grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 980px){ .row.three{ grid-template-columns: 1fr 1fr 1fr; } }
+    .small{ font-size:12px; color:var(--muted); }
+
+    .table{
+      width:100%; border-collapse: collapse;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px; overflow:hidden;
+    }
+    .table th, .table td{
+      padding:10px 10px; border-bottom:1px solid rgba(255,255,255,.06);
+      font-size:12px; vertical-align:top;
+    }
+    .table th{ text-align:left; color:var(--muted); background: rgba(255,255,255,.03); }
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:5px 9px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      font-size:12px; color:var(--muted);
+      background: rgba(255,255,255,.04);
+    }
+    .pill.ok{ color:#bbf7d0; border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.12); }
+    .pill.bad{ color:#fecaca; border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.12); }
+    .pill.warn{ color:#fde68a; border-color: rgba(245,158,11,.45); background: rgba(245,158,11,.12); }
+
+    .kpi{
+      display:flex; flex-direction:column; gap:2px;
+      padding:12px; border-radius:16px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+    }
+    .kpi .v{ font-size:22px; font-weight:800; }
+    .kpi .t{ font-size:12px; color:var(--muted); }
+
+    .muted{ color:var(--muted); }
+    .right{ text-align:right; }
+    .flex{ display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .hidden{ display:none !important; }
+    .divider{ height:1px; background: rgba(255,255,255,.06); margin:12px 0; }
+    .note{
+      border-left: 3px solid rgba(96,165,250,.6);
+      padding:10px 12px;
+      background: rgba(96,165,250,.08);
+      border-radius: 14px;
+      color: var(--muted);
+      font-size:12px;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="title">
+    <div class="badge">MK</div>
+    <div>
+      <h1>Sistem Maklumat Ahli Kariah (Prototype)</h1>
+      <p>Input borang → simpan rekod → dashboard ringkas (demo localStorage)</p>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="btnDemo">Isi Data Demo</button>
+    <button class="danger" id="btnReset">Padam Semua Data</button>
+  </div>
+</header>
+
+<main>
+  <div class="tabs">
+    <div class="tab active" data-tab="input">📝 Borang Input</div>
+    <div class="tab" data-tab="dashboard">📊 Dashboard</div>
+    <div class="tab" data-tab="records">📚 Senarai Rekod</div>
+  </div>
+
+  <!-- INPUT TAB -->
+  <section id="tab-input" class="grid two">
+    <div class="card">
+      <h2>Maklumat Ketua Isi Rumah <span class="pill">Borang Banci</span></h2>
+      <div class="row two">
+        <div>
+          <label>Nama</label>
+          <input id="nama" placeholder="cth: Ahmad Bin Ali" />
+        </div>
+        <div>
+          <label>No. Kad Pengenalan</label>
+          <input id="ic" placeholder="cth: 800101-01-1234" />
+        </div>
+      </div>
+
+      <div class="row two">
+        <div>
+          <label>No. Telefon</label>
+          <input id="tel" placeholder="cth: 012-3456789" />
+        </div>
+        <div>
+          <label>Status Kediaman</label>
+          <select id="kediaman">
+            <option value="">— pilih —</option>
+            <option value="Sendiri">Sendiri</option>
+            <option value="Sewa">Sewa</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Alamat Semasa</label>
+      <textarea id="alamat" placeholder="cth: No 12, Taman ..."></textarea>
+
+      <div class="row three">
+        <div>
+          <label>Pendapatan Bersih (RM)</label>
+          <input id="pendapatan" type="number" min="0" step="1" placeholder="cth: 2500" />
+          <div class="small">Untuk dashboard taburan pendapatan.</div>
+        </div>
+        <div>
+          <label>Jumlah Tanggungan (angka)</label>
+          <input id="jumlahTanggungan" type="number" min="0" step="1" placeholder="cth: 4" />
+          <div class="small">Boleh auto-kira ikut senarai tanggungan (pilihan).</div>
+        </div>
+        <div>
+          <label>Kawasan/Zon (optional)</label>
+          <input id="zon" placeholder="cth: Padang Matsirat / Taman X" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>Maklumat Bantuan & Kesihatan</h2>
+      <div class="row two">
+        <div>
+          <label>Pernah terima bantuan berkala?</label>
+          <select id="bantuan">
+            <option value="Tidak">Tidak</option>
+            <option value="Ya">Ya</option>
+          </select>
+        </div>
+        <div>
+          <label>Jika Ya: Nama badan berkanun/swasta</label>
+          <input id="bantuanSumber" placeholder="cth: LZNK / JKM / NGO" />
+        </div>
+      </div>
+
+      <div class="row two">
+        <div>
+          <label>Ada penyakit kekal / OKU dalam keluarga?</label>
+          <select id="oku">
+            <option value="Tidak">Tidak</option>
+            <option value="Ya">Ya</option>
+          </select>
+        </div>
+        <div>
+          <label>Catatan ringkas (optional)</label>
+          <input id="okuCatatan" placeholder="cth: OKU pendengaran / sakit kronik" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>Penama Kedua (Boleh Dihubungi)</h2>
+      <div class="row three">
+        <div>
+          <label>Nama</label>
+          <input id="penamaNama" placeholder="cth: Siti Binti Ali" />
+        </div>
+        <div>
+          <label>No. Telefon</label>
+          <input id="penamaTel" placeholder="cth: 019-xxxxxxx" />
+        </div>
+        <div>
+          <label>Hubungan</label>
+          <input id="penamaHub" placeholder="cth: Isteri / Anak / Jiran" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="flex">
+        <div class="note">
+          Tip: Untuk demo, sistem simpan ke <b>localStorage</b>. Nanti bila develop sebenar, data akan masuk MySQL/PostgreSQL.
+        </div>
+        <div class="actions">
+          <button id="btnAutoCount">Auto-kira Tanggungan</button>
+          <button class="primary" id="btnSave">Simpan Rekod</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Senarai Tanggungan <span class="pill warn">Tambah Row</span></h2>
+      <p class="hint">Masukkan ahli keluarga/tanggungan. Anda boleh tambah banyak baris.</p>
+
+      <div class="actions" style="margin-bottom:10px;">
+        <button id="btnAddDep" class="primary">+ Tambah Tanggungan</button>
+        <button id="btnClearDep">Kosongkan Senarai</button>
+      </div>
+
+      <table class="table" id="depTable">
+        <thead>
+          <tr>
+            <th style="width:18%;">Nama</th>
+            <th style="width:16%;">No. K/P</th>
+            <th style="width:14%;">No. Tel</th>
+            <th style="width:14%;">Status</th>
+            <th style="width:14%;">Hubungan</th>
+            <th style="width:14%;">Pekerjaan</th>
+            <th class="right" style="width:10%;">Tindakan</th>
+          </tr>
+        </thead>
+        <tbody id="depTbody"></tbody>
+      </table>
+
+      <div class="divider"></div>
+
+      <h2>Senarai OKU/Penyakit (Jika Ya)</h2>
+      <p class="hint">Jika ada ahli keluarga OKU/penyakit kekal, tambah di sini.</p>
+      <div class="actions" style="margin-bottom:10px;">
+        <button id="btnAddOku" class="primary">+ Tambah OKU/Penyakit</button>
+        <button id="btnClearOku">Kosongkan Senarai</button>
+      </div>
+
+      <table class="table" id="okuTable">
+        <thead>
+          <tr>
+            <th style="width:22%;">Nama</th>
+            <th style="width:18%;">No. K/P</th>
+            <th style="width:18%;">Hubungan</th>
+            <th style="width:22%;">Jenis Masalah</th>
+            <th class="right" style="width:20%;">Tindakan</th>
+          </tr>
+        </thead>
+        <tbody id="okuTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- DASHBOARD TAB -->
+  <section id="tab-dashboard" class="hidden">
+    <div class="grid three">
+      <div class="kpi">
+        <div class="v" id="kpiKeluarga">0</div>
+        <div class="t">Bil. Keluarga (Rekod Borang)</div>
+      </div>
+      <div class="kpi">
+        <div class="v" id="kpiIndividu">0</div>
+        <div class="t">Bil. Individu (Ketua + Tanggungan)</div>
+      </div>
+      <div class="kpi">
+        <div class="v" id="kpiBantuan">0</div>
+        <div class="t">Keluarga Pernah Terima Bantuan</div>
+      </div>
+    </div>
+
+    <div class="grid two" style="margin-top:14px;">
+      <div class="card">
+        <h2>Status Kediaman</h2>
+        <div class="row two">
+          <div class="kpi">
+            <div class="v" id="kpiSendiri">0</div>
+            <div class="t">Sendiri</div>
+          </div>
+          <div class="kpi">
+            <div class="v" id="kpiSewa">0</div>
+            <div class="t">Sewa</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="small muted">Carta bar ringkas (text-based) untuk demo:</div>
+        <div id="barKediaman" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Taburan Pendapatan (RM)</h2>
+        <p class="hint">Julat demo: &lt;1500, 1500–2999, 3000–4999, ≥5000</p>
+        <div id="incomeBars"></div>
+        <div class="divider"></div>
+        <div class="flex">
+          <div class="pill" id="kpiOkuPill">OKU/Penyakit: 0</div>
+          <div class="pill" id="kpiAvgDepPill">Avg tanggungan: 0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2>Senarai Keutamaan (contoh)</h2>
+      <p class="hint">Rule demo: pendapatan &lt; 2000 ATAU (tanggungan ≥ 5) ATAU ada OKU/penyakit.</p>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Ketua Isi Rumah</th>
+            <th>No. K/P</th>
+            <th>Zon</th>
+            <th>Pendapatan (RM)</th>
+            <th>Tanggungan</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="priorityTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- RECORDS TAB -->
+  <section id="tab-records" class="hidden">
+    <div class="card">
+      <div class="flex">
+        <h2>Senarai Rekod</h2>
+        <div class="actions">
+          <button id="btnExport">Export JSON</button>
+          <button id="btnRefresh">Refresh</button>
+        </div>
+      </div>
+      <div class="row two" style="margin-top:10px;">
+        <div>
+          <label>Carian (Nama / IC / Telefon)</label>
+          <input id="q" placeholder="cth: Ahmad / 800101 / 012" />
+        </div>
+        <div>
+          <label>Filter</label>
+          <select id="filter">
+            <option value="ALL">Semua</option>
+            <option value="BANTUAN">Pernah Bantuan</option>
+            <option value="OKU">Ada OKU/Penyakit</option>
+            <option value="SEWA">Kediaman Sewa</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Ketua Isi Rumah</th>
+            <th>No. K/P</th>
+            <th>No. Tel</th>
+            <th>Alamat/Zon</th>
+            <th>Pendapatan</th>
+            <th>Tanggungan</th>
+            <th>Status</th>
+            <th class="right">Tindakan</th>
+          </tr>
+        </thead>
+        <tbody id="recordsTbody"></tbody>
+      </table>
+
+      <div class="divider"></div>
+      <div class="small muted">
+        Nota: Prototype ini simpan dalam browser sahaja. Untuk sistem sebenar, rekod akan disimpan dalam database dan ada login/role.
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ====== Storage helpers ======
+  const KEY = "kariah_records_v1";
+
+  function loadRecords(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){
+      return [];
+    }
+  }
+  function saveRecords(records){
+    localStorage.setItem(KEY, JSON.stringify(records));
+  }
+  function uid(){
+    return "R" + Math.random().toString(16).slice(2) + Date.now().toString(16);
+  }
+
+  // ====== UI helpers ======
+  const $ = (id) => document.getElementById(id);
+
+  function setTab(tabName){
+    document.querySelectorAll(".tab").forEach(t=>{
+      t.classList.toggle("active", t.dataset.tab === tabName);
+    });
+    ["input","dashboard","records"].forEach(name=>{
+      const el = $("tab-"+name);
+      el.classList.toggle("hidden", name !== tabName);
+    });
+    if(tabName === "dashboard") renderDashboard();
+    if(tabName === "records") renderRecords();
+  }
+
+  document.querySelectorAll(".tab").forEach(t=>{
+    t.addEventListener("click", () => setTab(t.dataset.tab));
+  });
+
+  // ====== Dependents table ======
+  function addDepRow(dep = {}){
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input placeholder="Nama" value="${escapeHtml(dep.nama||"")}" /></td>
+      <td><input placeholder="No. K/P" value="${escapeHtml(dep.ic||"")}" /></td>
+      <td><input placeholder="No. Tel" value="${escapeHtml(dep.tel||"")}" /></td>
+      <td><input placeholder="Status" value="${escapeHtml(dep.status||"")}" /></td>
+      <td><input placeholder="Hubungan" value="${escapeHtml(dep.hubungan||"")}" /></td>
+      <td><input placeholder="Pekerjaan" value="${escapeHtml(dep.pekerjaan||"")}" /></td>
+      <td class="right"><button class="danger">Buang</button></td>
+    `;
+    tr.querySelector("button").addEventListener("click", ()=> tr.remove());
+    $("depTbody").appendChild(tr);
+  }
+
+  function getDeps(){
+    const rows = Array.from($("depTbody").querySelectorAll("tr"));
+    return rows.map(r=>{
+      const inputs = r.querySelectorAll("input");
+      return {
+        nama: inputs[0].value.trim(),
+        ic: inputs[1].value.trim(),
+        tel: inputs[2].value.trim(),
+        status: inputs[3].value.trim(),
+        hubungan: inputs[4].value.trim(),
+        pekerjaan: inputs[5].value.trim()
+      };
+    }).filter(d => Object.values(d).some(v => v)); // keep non-empty rows
+  }
+
+  // ====== OKU table ======
+  function addOkuRow(item = {}){
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input placeholder="Nama" value="${escapeHtml(item.nama||"")}" /></td>
+      <td><input placeholder="No. K/P" value="${escapeHtml(item.ic||"")}" /></td>
+      <td><input placeholder="Hubungan" value="${escapeHtml(item.hubungan||"")}" /></td>
+      <td><input placeholder="Jenis masalah" value="${escapeHtml(item.masalah||"")}" /></td>
+      <td class="right"><button class="danger">Buang</button></td>
+    `;
+    tr.querySelector("button").addEventListener("click", ()=> tr.remove());
+    $("okuTbody").appendChild(tr);
+  }
+  function getOkuList(){
+    const rows = Array.from($("okuTbody").querySelectorAll("tr"));
+    return rows.map(r=>{
+      const inputs = r.querySelectorAll("input");
+      return {
+        nama: inputs[0].value.trim(),
+        ic: inputs[1].value.trim(),
+        hubungan: inputs[2].value.trim(),
+        masalah: inputs[3].value.trim(),
+      };
+    }).filter(d => Object.values(d).some(v => v));
+  }
+
+  function clearForm(){
+    ["nama","ic","tel","alamat","pendapatan","jumlahTanggungan","zon",
+     "bantuan","bantuanSumber","oku","okuCatatan","penamaNama","penamaTel","penamaHub","kediaman"
+    ].forEach(id=>{
+      const el = $(id);
+      if(!el) return;
+      if(el.tagName === "SELECT") el.value = (id==="bantuan"||id==="oku") ? "Tidak" : "";
+      else el.value = "";
+    });
+    $("depTbody").innerHTML = "";
+    $("okuTbody").innerHTML = "";
+  }
+
+  // ====== Save record ======
+  $("btnSave").addEventListener("click", ()=>{
+    const record = {
+      id: uid(),
+      created_at: new Date().toISOString(),
+      ketua: {
+        nama: $("nama").value.trim(),
+        ic: $("ic").value.trim(),
+        tel: $("tel").value.trim(),
+        alamat: $("alamat").value.trim(),
+        zon: $("zon").value.trim(),
+        kediaman: $("kediaman").value,
+        pendapatan: Number($("pendapatan").value || 0),
+        jumlahTanggungan: Number($("jumlahTanggungan").value || 0),
+      },
+      bantuan: {
+        pernah: $("bantuan").value,
+        sumber: $("bantuanSumber").value.trim(),
+      },
+      oku: {
+        ada: $("oku").value,
+        catatan: $("okuCatatan").value.trim(),
+        list: getOkuList()
+      },
+      penama2: {
+        nama: $("penamaNama").value.trim(),
+        tel: $("penamaTel").value.trim(),
+        hubungan: $("penamaHub").value.trim()
+      },
+      tanggungan: getDeps()
+    };
+
+    // Basic validation (minimum)
+    if(!record.ketua.nama || !record.ketua.ic){
+      alert("Sila isi sekurang-kurangnya Nama dan No. Kad Pengenalan Ketua Isi Rumah.");
+      return;
+    }
+
+    // Optional: auto-set jumlah tanggungan if empty
+    if(!record.ketua.jumlahTanggungan && record.tanggungan.length){
+      record.ketua.jumlahTanggungan = record.tanggungan.length;
+    }
+
+    const records = loadRecords();
+    records.unshift(record);
+    saveRecords(records);
+
+    alert("Rekod disimpan!");
+    clearForm();
+  });
+
+  $("btnAutoCount").addEventListener("click", ()=>{
+    $("jumlahTanggungan").value = getDeps().length;
+  });
+
+  // ====== Buttons ======
+  $("btnAddDep").addEventListener("click", ()=> addDepRow());
+  $("btnClearDep").addEventListener("click", ()=> $("depTbody").innerHTML = "");
+
+  $("btnAddOku").addEventListener("click", ()=> addOkuRow());
+  $("btnClearOku").addEventListener("click", ()=> $("okuTbody").innerHTML = "");
+
+  $("btnReset").addEventListener("click", ()=>{
+    if(confirm("Padam semua data prototype ini?")){
+      localStorage.removeItem(KEY);
+      clearForm();
+      renderDashboard();
+      renderRecords();
+      alert("Semua data dipadam.");
+    }
+  });
+
+  $("btnRefresh").addEventListener("click", renderRecords);
+
+  $("btnExport").addEventListener("click", ()=>{
+    const records = loadRecords();
+    const blob = new Blob([JSON.stringify(records, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "kariah_records_export.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  $("btnDemo").addEventListener("click", ()=>{
+    // Fill a few demo records quickly
+    const demo = [
+      {
+        ketua: { nama:"Ahmad Bin Ali", ic:"800101-01-1234", tel:"012-3456789", alamat:"No 12, Taman Melur", zon:"Padang Matsirat", kediaman:"Sewa", pendapatan:1800, jumlahTanggungan:5 },
+        bantuan:{ pernah:"Ya", sumber:"JKM" },
+        oku:{ ada:"Tidak", catatan:"", list:[] },
+        penama2:{ nama:"Siti Binti Ali", tel:"019-2222333", hubungan:"Isteri" },
+        tanggungan:[
+          {nama:"Aina", ic:"120101-01-1111", tel:"", status:"Anak", hubungan:"Anak", pekerjaan:"Pelajar"},
+          {nama:"Aiman", ic:"140101-01-2222", tel:"", status:"Anak", hubungan:"Anak", pekerjaan:"Pelajar"},
+        ]
+      },
+      {
+        ketua: { nama:"Sulaiman Ibrahim", ic:"770202-02-9876", tel:"013-8888999", alamat:"Kampung X", zon:"Zon A", kediaman:"Sendiri", pendapatan:3200, jumlahTanggungan:2 },
+        bantuan:{ pernah:"Tidak", sumber:"" },
+        oku:{ ada:"Ya", catatan:"Sakit kronik", list:[{nama:"Aisyah", ic:"081010-10-1010", hubungan:"Isteri", masalah:"Penyakit kronik"}] },
+        penama2:{ nama:"Harun", tel:"012-1010101", hubungan:"Jiran" },
+        tanggungan:[]
+      },
+      {
+        ketua: { nama:"Rahmah Binti Omar", ic:"690303-03-5555", tel:"017-7777888", alamat:"Taman Anggerik", zon:"Zon B", kediaman:"Sendiri", pendapatan:5200, jumlahTanggungan:1 },
+        bantuan:{ pernah:"Tidak", sumber:"" },
+        oku:{ ada:"Tidak", catatan:"", list:[] },
+        penama2:{ nama:"Nora", tel:"016-1212121", hubungan:"Anak" },
+        tanggungan:[{nama:"Nora", ic:"000101-01-3333", tel:"016-1212121", status:"Anak", hubungan:"Anak", pekerjaan:"Bekerja"}]
+      }
+    ];
+
+    const records = loadRecords();
+    demo.forEach(d=>{
+      records.unshift({
+        id: uid(),
+        created_at: new Date().toISOString(),
+        ...d
+      });
+    });
+    saveRecords(records);
+    alert("3 rekod demo ditambah.");
+    renderDashboard();
+    renderRecords();
+  });
+
+  // ====== Records tab render ======
+  $("q").addEventListener("input", renderRecords);
+  $("filter").addEventListener("change", renderRecords);
+
+  function renderRecords(){
+    const records = loadRecords();
+    const q = ($("q").value || "").toLowerCase().trim();
+    const filter = $("filter").value;
+
+    const filtered = records.filter(r=>{
+      const hay = [
+        r.ketua?.nama, r.ketua?.ic, r.ketua?.tel, r.ketua?.zon, r.ketua?.alamat
+      ].join(" ").toLowerCase();
+      if(q && !hay.includes(q)) return false;
+
+      if(filter === "BANTUAN" && r.bantuan?.pernah !== "Ya") return false;
+      if(filter === "OKU" && !(r.oku?.ada === "Ya" || (r.oku?.list||[]).length>0)) return false;
+      if(filter === "SEWA" && r.ketua?.kediaman !== "Sewa") return false;
+      return true;
+    });
+
+    const tbody = $("recordsTbody");
+    tbody.innerHTML = "";
+
+    if(filtered.length === 0){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="8" class="muted">Tiada rekod.</td>`;
+      tbody.appendChild(tr);
+      return;
+    }
+
+    filtered.forEach(r=>{
+      const statusPills = [];
+      if(r.bantuan?.pernah === "Ya") statusPills.push(`<span class="pill warn">Bantuan</span>`);
+      if(r.ketua?.kediaman === "Sewa") statusPills.push(`<span class="pill bad">Sewa</span>`);
+      if(r.oku?.ada === "Ya" || (r.oku?.list||[]).length>0) statusPills.push(`<span class="pill ok">OKU/Penyakit</span>`);
+      if(statusPills.length === 0) statusPills.push(`<span class="pill">Normal</span>`);
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(r.ketua?.nama || "")}</td>
+        <td>${escapeHtml(r.ketua?.ic || "")}</td>
+        <td>${escapeHtml(r.ketua?.tel || "")}</td>
+        <td>${escapeHtml((r.ketua?.zon ? r.ketua?.zon+" • " : "") + (r.ketua?.alamat || ""))}</td>
+        <td>RM ${Number(r.ketua?.pendapatan||0).toLocaleString("ms-MY")}</td>
+        <td>${Number(r.ketua?.jumlahTanggungan||0)}</td>
+        <td>${statusPills.join(" ")}</td>
+        <td class="right">
+          <button data-act="view">Lihat</button>
+          <button class="danger" data-act="del">Padam</button>
+        </td>
+      `;
+      const [btnView, btnDel] = tr.querySelectorAll("button");
+      btnView.addEventListener("click", ()=> viewRecord(r.id));
+      btnDel.addEventListener("click", ()=>{
+        if(confirm("Padam rekod ini?")){
+          const all = loadRecords().filter(x=>x.id !== r.id);
+          saveRecords(all);
+          renderRecords();
+          renderDashboard();
+        }
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function viewRecord(id){
+    const r = loadRecords().find(x=>x.id===id);
+    if(!r) return;
+
+    const deps = (r.tanggungan||[]).map(d=>`- ${d.nama||"(tanpa nama)"} (${d.hubungan||""})`).join("\n");
+    const oku = (r.oku?.list||[]).map(o=>`- ${o.nama||"(tanpa nama)"}: ${o.masalah||""}`).join("\n");
+
+    alert(
+      `KETUA ISI RUMAH\n`+
+      `Nama: ${r.ketua?.nama||""}\nIC: ${r.ketua?.ic||""}\nTel: ${r.ketua?.tel||""}\n`+
+      `Zon: ${r.ketua?.zon||"-"}\nKediaman: ${r.ketua?.kediaman||"-"}\nPendapatan: RM ${Number(r.ketua?.pendapatan||0).toLocaleString("ms-MY")}\n`+
+      `Tanggungan: ${Number(r.ketua?.jumlahTanggungan||0)}\n\n`+
+      `BANTUAN: ${r.bantuan?.pernah||"Tidak"} ${r.bantuan?.sumber ? "(" + r.bantuan.sumber + ")" : ""}\n`+
+      `OKU/Penyakit: ${r.oku?.ada||"Tidak"} ${r.oku?.catatan ? "(" + r.oku.catatan + ")" : ""}\n\n`+
+      `SENARAI TANGGUNGAN:\n${deps || "-"}\n\n`+
+      `SENARAI OKU/PENYAKIT:\n${oku || "-"}\n\n`+
+      `PENAMA 2: ${r.penama2?.nama||"-"} (${r.penama2?.hubungan||"-"}) ${r.penama2?.tel||""}`
+    );
+  }
+
+  // ====== Dashboard render ======
+  function renderDashboard(){
+    const records = loadRecords();
+    $("kpiKeluarga").textContent = records.length;
+
+    const totalInd = records.reduce((acc,r)=> acc + 1 + (r.tanggungan?.length||0), 0);
+    $("kpiIndividu").textContent = totalInd;
+
+    const bantuanCnt = records.filter(r=>r.bantuan?.pernah==="Ya").length;
+    $("kpiBantuan").textContent = bantuanCnt;
+
+    const sendiri = records.filter(r=>r.ketua?.kediaman==="Sendiri").length;
+    const sewa = records.filter(r=>r.ketua?.kediaman==="Sewa").length;
+    $("kpiSendiri").textContent = sendiri;
+    $("kpiSewa").textContent = sewa;
+
+    // Kediaman bar (text bars)
+    $("barKediaman").innerHTML = makeBars([
+      {label:"Sendiri", value: sendiri},
+      {label:"Sewa", value: sewa},
+    ]);
+
+    // Income buckets
+    const buckets = {
+      "< 1500": 0,
+      "1500–2999": 0,
+      "3000–4999": 0,
+      "≥ 5000": 0
+    };
+    records.forEach(r=>{
+      const inc = Number(r.ketua?.pendapatan||0);
+      if(inc < 1500) buckets["< 1500"]++;
+      else if(inc < 3000) buckets["1500–2999"]++;
+      else if(inc < 5000) buckets["3000–4999"]++;
+      else buckets["≥ 5000"]++;
+    });
+    $("incomeBars").innerHTML = makeBars(Object.entries(buckets).map(([label,value])=>({label,value})));
+
+    // OKU count
+    const okuCnt = records.filter(r => r.oku?.ada==="Ya" || (r.oku?.list||[]).length>0).length;
+    $("kpiOkuPill").textContent = `OKU/Penyakit: ${okuCnt}`;
+
+    // Avg tanggungan
+    const avgDep = records.length ? (records.reduce((a,r)=>a + Number(r.ketua?.jumlahTanggungan||0),0) / records.length) : 0;
+    $("kpiAvgDepPill").textContent = `Avg tanggungan: ${avgDep.toFixed(1)}`;
+
+    // Priority list
+    const priority = records.filter(r=>{
+      const inc = Number(r.ketua?.pendapatan||0);
+      const dep = Number(r.ketua?.jumlahTanggungan||0);
+      const hasOku = r.oku?.ada==="Ya" || (r.oku?.list||[]).length>0;
+      return inc < 2000 || dep >= 5 || hasOku;
+    }).slice(0, 12);
+
+    const pt = $("priorityTbody");
+    pt.innerHTML = "";
+    if(priority.length === 0){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="6" class="muted">Tiada keluarga yang memenuhi rule demo.</td>`;
+      pt.appendChild(tr);
+    }else{
+      priority.forEach(r=>{
+        const pills = [];
+        if(Number(r.ketua?.pendapatan||0) < 2000) pills.push(`<span class="pill bad">Pendapatan rendah</span>`);
+        if(Number(r.ketua?.jumlahTanggungan||0) >= 5) pills.push(`<span class="pill warn">Tanggungan ramai</span>`);
+        if(r.oku?.ada==="Ya" || (r.oku?.list||[]).length>0) pills.push(`<span class="pill ok">OKU/Penyakit</span>`);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(r.ketua?.nama||"")}</td>
+          <td>${escapeHtml(r.ketua?.ic||"")}</td>
+          <td>${escapeHtml(r.ketua?.zon||"-")}</td>
+          <td>RM ${Number(r.ketua?.pendapatan||0).toLocaleString("ms-MY")}</td>
+          <td>${Number(r.ketua?.jumlahTanggungan||0)}</td>
+          <td>${pills.join(" ")}</td>
+        `;
+        pt.appendChild(tr);
+      });
+    }
+  }
+
+  function makeBars(items){
+    const max = Math.max(1, ...items.map(x=>x.value));
+    return items.map(x=>{
+      const w = Math.round((x.value / max) * 100);
+      return `
+        <div style="display:grid; grid-template-columns: 120px 1fr 40px; gap:10px; align-items:center; margin:10px 0;">
+          <div class="muted" style="font-size:12px;">${escapeHtml(x.label)}</div>
+          <div style="height:10px; border-radius:999px; background: rgba(255,255,255,.06); overflow:hidden; border:1px solid rgba(255,255,255,.06);">
+            <div style="height:100%; width:${w}%; background: rgba(96,165,250,.55);"></div>
+          </div>
+          <div class="muted right" style="font-size:12px;">${x.value}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function escapeHtml(s){
+    return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+  }
+
+  // Initial state
+  addDepRow(); // start with one row
+  renderDashboard();
+  renderRecords();
+</script>
+</body>
+</html>
